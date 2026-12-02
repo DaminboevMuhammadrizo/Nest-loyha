@@ -1,12 +1,18 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import bcrypt from "bcrypt";
 import { DatabaseService } from '../../config/database/database.service.js';
+import { JwtService } from '../../config/jwt/jwt.service.js';
+import { JwtPayload } from '../../config/types/jwt.type.js';
+import { UserRole } from '../../config/types/userRole.types.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/regiseter.dto.js';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: DatabaseService) { }
+  constructor(
+    private readonly prisma: DatabaseService,
+    private readonly jwt: JwtService
+  ) { }
 
   async login(data: LoginDto) {
 
@@ -21,11 +27,19 @@ export class AuthService {
       if (!isValid)
         throw new NotFoundException("O'ldin royhatdan o'tish kerak chuchvara !")
 
-      return user
+      const data: JwtPayload = {
+        id: user.id,
+        name: user.name,
+        role: user.role as UserRole
+      }
+
+      const token = this.jwt.generateToken(data)
+      console.log(token)
+
+      return { user, token }
     } else {
       throw new NotFoundException('Google hali ulanmadi !?')
     }
-
   }
 
 

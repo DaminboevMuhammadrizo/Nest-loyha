@@ -9,4 +9,9 @@ export class UserService {
     const data = this.prisma.user.findMany({})
     return data
   }
+
+  getMe() {
+    const data = this.prisma.user.findMany({})
+    return data
+  }
 }
